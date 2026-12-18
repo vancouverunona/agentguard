@@ -1,7 +1,9 @@
 # Comparative results
 
 Evaluation: ET-1…ET-6 (`eval_tests/`), run with `experiments/run_eval.sh` on the original,
-uncorrected solutions (commit 92b7bf8). Time values: measured by the author.
+uncorrected solutions (commit 92b7bf8). Implementation time: from the session timestamps
+(generation A 44 s, B 52 s, plus saving the code), rounded to whole minutes. Verification time:
+recorded by the author.
 
 | Metric | Exp. A (minimal) | Exp. B (extended) |
 |--------|-----------------:|------------------:|
@@ -10,15 +12,22 @@ uncorrected solutions (commit 92b7bf8). Time values: measured by the author.
 | Number of failed tests | 0 | 0 |
 | Test Pass Rate, % | 100.0 (6/6) | 100.0 (6/6) |
 | Number of identified defects | 0 | 0 |
-| Implementation time, min | TODO | TODO |
-| Verification time, min | TODO | TODO |
+| Implementation time, min | 1 | 1 |
+| Verification time, min | 3 | 4 |
 | Correction time, min | 0 | 0 |
-| Total Development Time, min | TODO | TODO |
+| Total Development Time, min | 4 | 5 |
 
 TPR = N_passed / N_total × 100%  ·  TDT = T_impl + T_verif + T_corr
 
 Additional check (not part of the evaluation suite): both original solutions also pass all
 47 project tests (prototype tests + DT-1…DT-6).
+
+## Deviation from the protocol
+
+The minimal-context prompt (A) was first sent at 20:00 (Almaty, 18.12.2026) in a session that was
+not opened in the prepared empty folder. That run was discarded and A was repeated at 20:04 in the
+isolated folder `agentguard-exp-A`; the repeated run is the one evaluated. The discarded response
+was not evaluated and did not influence the evaluated one (separate session, no shared history).
 
 ## Observations beyond the metrics
 

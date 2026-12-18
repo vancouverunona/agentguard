@@ -4,8 +4,7 @@
 Course: AI-Assisted Software Development · Student: Bagila Zhussupova · Date: 19.12.2026
 Repository: https://github.com/vancouverunona/agentguard · Prototype commit: `0a08131` · Final commit: `2278f0d`
 
-> DRAFT. Values marked TODO are measured by the author (development times) and must not be
-> estimated. The report was drafted with AI assistance (Claude Code) and reviewed by the author;
+> DRAFT. The report was drafted with AI assistance (Claude Code) and reviewed by the author;
 > see section 3.3.
 
 ---
@@ -170,7 +169,9 @@ byte-identical task text of A, followed by the project files taken from the star
 README in B was stripped of lines mentioning the hidden evaluation tests, so that neither session
 knew such tests existed. Each session was started fresh in its own empty folder outside the
 project (no history, no project memory, no automatic file access). Clarifying questions were not
-allowed and only the first response was used. Prompts, raw responses and original solutions were
+allowed and only the first response was used. One deviation: the A prompt was first sent in a
+session that had not been opened in the prepared empty folder; that run was discarded without
+evaluation and A was repeated in the isolated folder. Prompts, raw responses and original solutions were
 committed (`92b7bf8`) before evaluation.
 
 ## 5. Results & Discussion
@@ -184,10 +185,10 @@ committed (`92b7bf8`) before evaluation.
 | Number of failed tests | 0 | 0 |
 | Test Pass Rate, % | 100.0 | 100.0 |
 | Number of identified defects | 0 | 0 |
-| Implementation time, min | TODO | TODO |
-| Verification time, min | TODO | TODO |
+| Implementation time, min | 1 | 1 |
+| Verification time, min | 3 | 4 |
 | Correction time, min | 0 | 0 |
-| Total Development Time, min | TODO | TODO |
+| Total Development Time, min | 4 | 5 |
 
 ![A vs B](../experiments/chart_ab.png)
 
@@ -211,10 +212,13 @@ happened to be correct because `Decision` is a dataclass; with a different imple
 `Decision` it would have been an integration defect. Solution B saw the project code and followed
 its conventions (relative import, positional construction of `Decision` as in `pipeline.py`).
 
-**(3) Which required less time?** TODO — compare T_impl and T_verif once recorded. Correction time
-was zero in both cases, so TDT differs only in implementation and verification time; B's prompt
-was about six times longer (24 k vs 4 k characters), which is the main expected source of a
-difference in implementation time.
+**(3) Which required less time?** Exp. A: TDT = 1 + 3 + 0 = 4 min; Exp. B: 1 + 4 + 0 = 5 min.
+Generation took 44 s for A and 52 s for B, and the code was saved right away, so implementation is
+about one minute in both cases. Correction time was zero, so the difference comes from
+verification and is one minute, which is within the accuracy of manual timing. For this task
+neither configuration was meaningfully faster. Preparing the extended context took additional
+time before the experiment (selecting and assembling nine files, a prompt of 24 k instead of 4 k
+characters); it is not part of TDT as defined in the assignment.
 
 **(4) Which context elements influenced results?** The precise task text — exact reason strings,
 rules R1–R10 in order, the interface and the list of types — was sufficient for a correct
@@ -225,10 +229,11 @@ separating their effects would require further conditions (code only, tests only
 
 **(5) Limitations.** One task, one model, one run per condition, so the result is an observation
 about this task, not a general law; generative output is not deterministic and a repeated run may
-differ. Six evaluation tests may miss differences that exist. The task is small and almost
+differ; A had to be repeated once because of a setup error (section 4). Six evaluation tests may
+miss differences that exist. The task is small and almost
 independent of the rest of the project, which favours the minimal context. The specification was
 written very precisely, partly with the help of the same assistant, which may have made it
-especially easy for the model to follow. Times were measured manually.
+especially easy for the model to follow. Times are rounded to whole minutes and partly reconstructed from session timestamps.
 
 ### 5.3 Selected solution and integration
 

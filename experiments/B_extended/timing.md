@@ -1,9 +1,13 @@
 | Phase | Start | End | Minutes |
 |-------|-------|-----|---------|
-| Implementation (prompt → working code in repo) | TODO | TODO | TODO |
-| Verification (running eval tests, analysing failures) | TODO | TODO | TODO |
+| Implementation (prompt → working code in repo) | 20:02:54 | 20:03:46 (+ saving) | 1 |
+| Verification (running eval tests, analysing failures) | — | — | 4 |
 | Correction (fixing all defects) | — | — | 0 |
-| **Total (TDT)** | | | TODO |
+| **Total (TDT)** | | | 5 |
+
+Times: Almaty, 18.12.2026, from the session log (generation 52 s); the code was saved to
+the repository right after the response, so implementation is rounded to 1 min. Verification
+time recorded by the author.
 
 ## Defects (distinct root causes)
 
