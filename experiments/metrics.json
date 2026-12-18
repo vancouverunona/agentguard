@@ -1,0 +1,13 @@
+{
+  "_comment": "Measured values. Times in minutes: fill in, then run  .venv/bin/python experiments/make_charts.py",
+  "experiments": {
+    "A": {"label": "Exp. A (minimal)", "total": 6, "passed": 6, "defects": 0,
+          "t_implementation": null, "t_verification": null, "t_correction": 0},
+    "B": {"label": "Exp. B (extended)", "total": 6, "passed": 6, "defects": 0,
+          "t_implementation": null, "t_verification": null, "t_correction": 0}
+  },
+  "detection_seed42": {
+    "single": {"label": "Week 1: single event", "precision": 0.789, "recall": 1.0, "f1": 0.882},
+    "chain":  {"label": "Week 2: ChainWindow",  "precision": 1.0,   "recall": 1.0, "f1": 1.0}
+  }
+}

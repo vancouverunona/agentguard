@@ -56,4 +56,6 @@ Caveat: the simulator generates chains with at most 5 steps between read and exf
 construction. They show that the integration works, not how the detector performs on real
 agent traffic.
 
-Chart: TODO (`experiments/chart.png`)
+Final version (commit 1c781c9, solution B integrated): evaluation tests re-run by the author → 6/6 passed.
+
+Charts: `experiments/chart_ab.png`, `experiments/chart_detection.png` (`make_charts.py`, data in `metrics.json`).
