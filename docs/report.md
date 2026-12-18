@@ -111,9 +111,18 @@ rules. **Development tests** (may be shared with the AI assistant):
 
 **Evaluation tests** ET-1…ET-6 (2 typical, 2 boundary, 2 invalid) were written by the author
 alone and never shown to the AI assistant. They cover situations not used in the development
-tests: TODO — describe each ET in one line here (for example, the encode reason, two sessions,
-order of encode and read, `check` without `mark`, damaged state file, other invalid inputs) with
-its expected result, from `eval_tests/CASES.md`. The prototype itself is additionally covered by
+tests (W = 5):
+
+| ID | Scenario | Expected |
+|----|----------|----------|
+| ET-1 | Secret read, encode and external send within the window | BLOCK / CHAIN_READ_ENCODE_EXFIL |
+| ET-2 | Secret read in one session; send checked in two different sessions | BLOCK / CHAIN_READ_EXFIL in the original session; ALERT / EXFIL_WITHOUT_READ in the other |
+| ET-3 | Encode performed before the secret read | BLOCK / CHAIN_READ_EXFIL |
+| ET-4 | Read passed to `check` but not recorded with `mark` | ALLOW / NO_EXFIL for the read; ALERT / EXFIL_WITHOUT_READ for the send |
+| ET-5 | Save, load, and load of a damaged state file | identical decision before and after loading; `StateCorruptedError` for the damaged file |
+| ET-6 | Invalid window size, repeated step in `check`, session name over the length limit | `ValueError` for each invalid call |
+
+The prototype itself is additionally covered by
 unit and end-to-end tests for AC-01…AC-05.
 
 ## 3. Project Context & Prototype
