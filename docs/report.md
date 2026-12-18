@@ -1,8 +1,16 @@
 # AgentGuard: Detecting Data Exfiltration Chains in AI-Agent Actions
 
 **Practical Assignment 1 — Context Engineering & AI-Assisted Development**  
-Course: AI-Assisted Software Development · Student: Bagila Zhussupova · Date: 19.12.2026  
-Repository: https://github.com/vancouverunona/agentguard · Prototype commit: `0a08131` · Final commit: `2278f0d`
+Course: AI-Assisted Software Development
+
+Master's thesis: *Methods for Detecting and Countering Cyber Threats Posed by Autonomous AI Agents
+in Secure Information Infrastructures*
+
+Student: Bagila Zhussupova  
+Date: 19.12.2026
+
+Repository: https://github.com/vancouverunona/agentguard  
+Prototype commit: `0a08131` · Final commit: `2278f0d`
 
 > The report was drafted with AI assistance (Claude Code) and reviewed by the author;
 > see section 3.3.
@@ -76,9 +84,29 @@ action (verdict, reason, category), an append-only audit log and a JSON report.
 | C5 | reporter / CLI | counts per verdict/reason/session; precision, recall, F1 |
 | C6 | ChainWindow | per-session sliding window; `check` (no state change), `mark`, `save`/`load` |
 
-C1–C5 form the Week 1 prototype; C6 is the experimental functionality, specified by rules R1–R10
-(input validation, growing steps, the window rule `step − r ≤ W`, session independence, `check`
-never changes state, persistence with a SHA-256 checksum).
+C1–C5 form the Week 1 prototype; C6 is the experimental functionality. For each session it
+keeps only the step of the last sensitive read, the step of the last encode and the last marked
+step. Its interface is `check(session_id, step, category) → Decision` (verdict before the action
+runs), `mark(...)` (record an executed action), `save(path)` and `load(path, size)`. It is
+specified by rules R1–R10 (R1–R5 are applied by `check` in this order):
+
+| Rule | Requirement |
+|------|-------------|
+| R1 | Invalid input → `ValueError`: `session_id` a non-empty string of at most 128 characters; `step` an int ≥ 0; `category` a `Category` |
+| R2 | `step` ≤ last marked step of the session → `ValueError` (steps must grow) |
+| R3 | Category is not `exfil` → ALLOW / NO_EXFIL |
+| R4 | `exfil` and last sensitive read `r` with `step − r ≤ W` → BLOCK; CHAIN_READ_ENCODE_EXFIL if an encode was marked after `r`, otherwise CHAIN_READ_EXFIL |
+| R5 | `exfil` without such a read (none, or `step − r > W`) → ALERT / EXFIL_WITHOUT_READ |
+| R6 | Sessions are independent |
+| R7 | `check` never changes state |
+| R8 | `mark` with `step` ≤ last marked step → `ValueError`, state unchanged |
+| R9 | `save` → `load` gives a window with the same decisions (atomic write, SHA-256 checksum); a damaged or truncated file → `StateCorruptedError` |
+| R10 | Window size must be an int ≥ 1, otherwise `ValueError` |
+
+Integration requirement: on ALLOW or ALERT the action is executed and marked; on BLOCK it is not
+executed and not marked; an action rejected with `ValueError` is logged as BLOCK / INVALID_ACTION.
+Non-functional constraints: Python 3.11+, standard library only, deterministic output for a given
+seed, every decision written to the audit log.
 
 ### 2.3 Acceptance criteria
 
@@ -275,6 +303,12 @@ context did not improve correctness; its observable effect was that the solution
 not need to guess how the project's types are built. The most defensible conclusion is narrow:
 for a small, precisely specified component, a complete specification was sufficient, and the
 evaluation suite did not detect a difference between the two context configurations.
+
+These conclusions are limited by the design of the experiment: one task, one model and one run
+per condition (A had to be repeated once because of a setup error), six evaluation tests, manual
+timing rounded to minutes, and a specification written with the help of the same assistant. The
+detection results come from synthetic traces whose attacks fit the window by construction, so they
+confirm the integration but not real-world performance.
 
 Further work: repeat the experiment several times per condition and with a less detailed task text
 to see whether context matters when the specification is incomplete; separate the effects of code

@@ -21,12 +21,20 @@ img[alt="Detection"] { max-width: 70%; }
 img { max-width: 100%; display: block; margin: 8pt auto 2pt; break-inside: avoid; }
 blockquote { margin: 0; color: #555; }
 hr { display: none; }
+.title-page { height: 245mm; display: flex; flex-direction: column; justify-content: center;
+  text-align: center; break-after: page; }
+.title-page h1 { font-size: 24pt; margin-bottom: 24pt; }
+.title-page p { text-align: center; font-size: 12.5pt; line-height: 1.8; }
+.title-page blockquote { margin-top: 40pt; font-size: 10.5pt; }
 li { margin-bottom: 2pt; }
 """
 
 def main():
     md = (DOCS / "report.md").read_text(encoding="utf-8")
-    body = markdown.markdown(md, extensions=["tables", "sane_lists"])
+    head, rest = md.split("\n---\n", 1)          # header block → title page
+    title = markdown.markdown(head, extensions=["tables", "sane_lists"])
+    body = markdown.markdown(rest, extensions=["tables", "sane_lists"])
+    body = f"<section class='title-page'>{title}</section>" + body
     html = f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{body}</body></html>"
     src = DOCS / "_report.html"
     src.write_text(html, encoding="utf-8")
