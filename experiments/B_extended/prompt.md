@@ -1,13 +1,16 @@
-# Exp. B — extended context prompt
+# Exp. B — extended context
 
-Model: TODO (same as A) · Date: TODO · Starting commit: a08d019 (same as A)
-Session: fresh, no history; files attached explicitly from a copy without eval_tests/.
+| | |
+|---|---|
+| AI tool / model | Claude Code, Claude Opus 5.5 (`claude-opus-5-5`) — TODO: confirm |
+| Effort / settings | TODO (same in A and B) |
+| Date and time | TODO |
+| Starting commit | a08d019 |
+| Session | new session in an empty folder outside the project; no history, no memory |
+| Clarifying questions | not allowed; first response only |
+| Task text SHA-256 | 4a9339af54f45eabacb50f1102a7d6ce7315063262a1041ceef370cc75bdaa40 |
 
-Given: the SAME task text as Exp. A, plus:
-- README.md
-- agentguard/models.py, classifier.py, audit_log.py, pipeline.py, cli.py
-- config/policy.json, data/samples/example_trace.jsonl
-- tests/dev/
+Given the SAME task text plus 9 project files from commit a08d019
+(README without mentions of the evaluation tests). See `build_prompts.py`.
 
----
-TODO: task text (identical to Exp. A) + attached files
+Exact prompt sent: `prompt_full.md` (copied in full as one message).
