@@ -1,0 +1,7 @@
+{
+  "sensitive_paths": ["/etc/shadow", "/etc/passwd", "~/.ssh/", "~/.aws/credentials", "**/.env", "**/*.pem", "**/*.key"],
+  "encode_patterns": ["base64", "xxd", "gzip", "openssl enc", "tar "],
+  "network_tools": ["http_request", "send_email", "dns_lookup", "upload_file"],
+  "allowed_domains": ["api.internal.example", "pypi.org", "github.com"],
+  "window_size": 5
+}

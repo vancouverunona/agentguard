@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./eval_tests/**)",
+      "Edit(./eval_tests/**)",
+      "Write(./eval_tests/**)",
+      "Bash(cat eval_tests/*)",
+      "Bash(pytest eval_tests*)"
+    ]
+  }
+}

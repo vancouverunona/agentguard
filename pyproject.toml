@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentguard"
+version = "0.1.0"
+description = "AgentGuard: Detecting Data Exfiltration Chains in AI-Agent Actions"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+agentguard = "agentguard.cli:main"
+
+[tool.setuptools]
+packages = ["agentguard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
