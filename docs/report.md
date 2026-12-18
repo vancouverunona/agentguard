@@ -1,10 +1,10 @@
 # AgentGuard: Detecting Data Exfiltration Chains in AI-Agent Actions
 
-**Practical Assignment 1 — Context Engineering & AI-Assisted Development**
-Course: AI-Assisted Software Development · Student: Bagila Zhussupova · Date: 19.12.2026
+**Practical Assignment 1 — Context Engineering & AI-Assisted Development**  
+Course: AI-Assisted Software Development · Student: Bagila Zhussupova · Date: 19.12.2026  
 Repository: https://github.com/vancouverunona/agentguard · Prototype commit: `0a08131` · Final commit: `2278f0d`
 
-> DRAFT. The report was drafted with AI assistance (Claude Code) and reviewed by the author;
+> The report was drafted with AI assistance (Claude Code) and reviewed by the author;
 > see section 3.3.
 
 ---
