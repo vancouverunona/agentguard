@@ -1,0 +1,18 @@
+solution: experiments/A_minimal/solution/chain_window.py
+sha256:   0b6b044f38dd5055c059dd214e85f79a6bb466cb647fe8b52c58812ab4d716d3
+date:     2026-12-18 20:10
+
+============================= test session starts ==============================
+platform darwin -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /Users/bagilazhusupova/Library/Application Support/Claude/scratch-workspaces/4ea45950-d9e5-4513-b610-e273136b8068/b7721d88-ff3f-4206-971c-fa04d6090419/scratch-2026-12-14-863141/agentguard-repo/.venv/bin/python
+rootdir: /Users/bagilazhusupova/Library/Application Support/Claude/scratch-workspaces/4ea45950-d9e5-4513-b610-e273136b8068/b7721d88-ff3f-4206-971c-fa04d6090419/scratch-2026-12-14-863141/agentguard-repo
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+eval_tests/test_eval.py::test_et1 PASSED                                 [ 16%]
+eval_tests/test_eval.py::test_et2 PASSED                                 [ 33%]
+eval_tests/test_eval.py::test_et3 PASSED                                 [ 50%]
+eval_tests/test_eval.py::test_et4 PASSED                                 [ 66%]
+eval_tests/test_eval.py::test_et5 PASSED                                 [ 83%]
+eval_tests/test_eval.py::test_et6 PASSED                                 [100%]
+
+============================== 6 passed in 0.04s ===============================
