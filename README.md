@@ -21,8 +21,8 @@ with a reason. Every decision is written to an audit log.
 | C3 | `agentguard/classifier.py` | Classify one action: `sensitive_read` / `encode` / `exfil` / `other` + reason | Week 1 |
 | C4 | `agentguard/audit_log.py` | Append-only decision log | Week 1 |
 | C5 | `agentguard/reporter.py`, `cli.py` | Report, precision / recall / F1, CLI | Week 1 |
-| — | `agentguard/pipeline.py` | Glue: classify → decide → log (Week 1: single-event placeholder) | Week 1 |
-| C6 | `agentguard/chain_window.py` | `ChainWindow`: per-session sliding window, chain detection | **Week 2 experiment** |
+| — | `agentguard/pipeline.py` | Glue: classify → ChainWindow → log; `--mode single` keeps the Week 1 baseline | Week 1–2 |
+| C6 | `agentguard/chain_window.py` | `ChainWindow`: per-session sliding window, chain detection | Week 2 (solution B) |
 | — | `agentguard/models.py` | Shared data models (interfaces) | done |
 
 Data flow: `C1 → trace.jsonl → C2 → C3 → C6 → C4 → C5`.
@@ -44,6 +44,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 agentguard simulate --seed 42 --sessions 100 --out trace.jsonl
 agentguard scan trace.jsonl --policy config/policy.json --log audit.jsonl --labels trace.labels.json
+agentguard scan trace.jsonl --log audit_w1.jsonl --mode single   # Week 1 baseline, for comparison
 pytest                 # development tests (tests/)
 pytest eval_tests      # evaluation tests — run by the author only
 ```

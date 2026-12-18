@@ -50,6 +50,7 @@ def test_cli_end_to_end(tmp_path, capsys):
     assert report["total_actions"] == n_lines == len(log.read_text().splitlines())
     assert sum(report["by_verdict"].values()) == n_lines
     assert {"precision", "recall", "f1"} <= report["metrics"].keys()
+    assert report["mode"] == "chain"
     assert main(args) == 2                       # refuses to append to an existing log
     assert main(args + ["--overwrite"]) == 0
     assert len(log.read_text().splitlines()) == n_lines

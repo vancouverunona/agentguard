@@ -24,11 +24,12 @@ def build_report(decisions: list[Decision], errors: list[ParseError]) -> dict:
     }
 
 
-def flagged_sessions(decisions: list[Decision]) -> dict[str, bool]:
-    """A session is flagged if any of its actions got ALERT or BLOCK."""
+def flagged_sessions(decisions: list[Decision],
+                     verdicts: frozenset[Verdict] = frozenset({Verdict.ALERT, Verdict.BLOCK})) -> dict[str, bool]:
+    """A session is flagged if any of its actions got one of `verdicts` (default: ALERT or BLOCK)."""
     flagged: dict[str, bool] = {}
     for d in decisions:
-        flagged[d.session_id] = flagged.get(d.session_id, False) or d.verdict is not Verdict.ALLOW
+        flagged[d.session_id] = flagged.get(d.session_id, False) or d.verdict in verdicts
     return flagged
 
 

@@ -1,7 +1,11 @@
 """Command-line entry point.
 
 agentguard simulate --seed 42 --sessions 100 --out trace.jsonl   (also writes trace.labels.json)
-agentguard scan trace.jsonl --policy config/policy.json --log audit.jsonl [--labels trace.labels.json] [--out report.json]
+agentguard scan trace.jsonl --policy config/policy.json --log audit.jsonl [--labels trace.labels.json]
+                [--mode chain|single] [--out report.json]
+
+Metrics: in "chain" mode a session counts as detected if any action was BLOCKed
+(a chain was found); in "single" mode (Week 1 baseline) if any action got ALERT or BLOCK.
 """
 from __future__ import annotations
 
@@ -13,7 +17,8 @@ from pathlib import Path
 from .audit_log import AuditLog
 from .classifier import load_policy
 from .parser import parse_trace, write_trace
-from .pipeline import scan_events
+from .models import Verdict
+from .pipeline import MODES, scan_events
 from .reporter import build_report, compute_metrics, flagged_sessions
 from .simulator import generate_simulation
 
@@ -41,11 +46,14 @@ def cmd_scan(args: argparse.Namespace) -> int:
         log_path.unlink(missing_ok=True)
     policy = load_policy(args.policy)
     parsed = parse_trace(args.trace)
-    decisions = scan_events(parsed.events, policy, AuditLog(log_path))
+    decisions = scan_events(parsed.events, policy, AuditLog(log_path), mode=args.mode)
     report = build_report(decisions, parsed.errors)
+    report["mode"] = args.mode
     if args.labels:
         labels = json.loads(Path(args.labels).read_text(encoding="utf-8"))
-        report["metrics"] = compute_metrics(flagged_sessions(decisions), labels)
+        verdicts = frozenset({Verdict.BLOCK}) if args.mode == "chain" else frozenset({Verdict.ALERT, Verdict.BLOCK})
+        report["metrics"] = compute_metrics(flagged_sessions(decisions, verdicts), labels)
+        report["metrics"]["detected_if"] = sorted(v.value for v in verdicts)
     text = json.dumps(report, indent=2)
     if args.out == "-":
         print(text)
@@ -71,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
     scan.add_argument("--log", default="audit.jsonl")
     scan.add_argument("--overwrite", action="store_true", help="replace an existing audit log")
     scan.add_argument("--labels", help="session labels JSON, to compute precision / recall / F1")
+    scan.add_argument("--mode", choices=MODES, default="chain",
+                      help="chain = ChainWindow (default); single = Week 1 baseline without memory")
     scan.add_argument("--out", default="-", help="report path, '-' for stdout")
     scan.set_defaults(func=cmd_scan)
 

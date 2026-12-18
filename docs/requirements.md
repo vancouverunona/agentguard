@@ -149,7 +149,9 @@ Other rules:
 
 Integration (Week 2): for each event, C3 classifies it, `check` decides; on `ALLOW`/`ALERT` the
 action is executed and `mark` is called; on `BLOCK` it is not executed and not marked. Every
-decision goes to the audit log.
+decision goes to the audit log. An action that `ChainWindow` rejects with `ValueError` (e.g. a step
+that does not grow) is recorded as `BLOCK / INVALID_ACTION`, so every action still gets exactly one
+decision (AC-04).
 
 ## 6. Technologies & constraints
 
