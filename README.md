@@ -76,5 +76,5 @@ exfiltration chains are covered (other agent threats are future work).
 
 | Milestone | Commit |
 |-----------|--------|
-| Initial prototype (Week 1) | `TODO` |
+| Initial prototype (Week 1) | `a08d019` |
 | Final version with selected solution (Week 2) | `TODO` |

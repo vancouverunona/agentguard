@@ -1,6 +1,6 @@
 # Exp. B — extended context prompt
 
-Model: TODO (same as A) · Date: TODO · Starting commit: TODO (same as A)
+Model: TODO (same as A) · Date: TODO · Starting commit: a08d019 (same as A)
 Session: fresh, no history; files attached explicitly from a copy without eval_tests/.
 
 Given: the SAME task text as Exp. A, plus:
