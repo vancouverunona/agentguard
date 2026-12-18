@@ -8,7 +8,7 @@
 |------|---------|
 | `task.md` | Текст задачи. **Одинаковый** для A и B |
 | `A_minimal/prompt_full.md` | Полный промпт A = только `task.md` |
-| `B_extended/prompt_full.md` | Полный промпт B = `task.md` + 9 файлов проекта из коммита `a08d019` |
+| `B_extended/prompt_full.md` | Полный промпт B = `task.md` + 9 файлов проекта из коммита `0a08131` |
 | `build_prompts.py` | Собирает оба промпта; печатает SHA-256 текста задачи (одинаковый в A и B) |
 | `run_eval.sh` | Прогоняет тесты для оценки на одном решении; результат — в `eval_tests/results/` |
 | `A_minimal/timing.md`, `B_extended/timing.md` | Таблицы времени и дефектов |

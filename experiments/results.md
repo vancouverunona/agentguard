@@ -1,7 +1,7 @@
 # Comparative results
 
 Evaluation: ET-1…ET-6 (`eval_tests/`), run with `experiments/run_eval.sh` on the original,
-uncorrected solutions (commit 48bc145). Time values: measured by the author.
+uncorrected solutions (commit 92b7bf8). Time values: measured by the author.
 
 | Metric | Exp. A (minimal) | Exp. B (extended) |
 |--------|-----------------:|------------------:|
@@ -56,6 +56,6 @@ Caveat: the simulator generates chains with at most 5 steps between read and exf
 construction. They show that the integration works, not how the detector performs on real
 agent traffic.
 
-Final version (commit 1c781c9, solution B integrated): evaluation tests re-run by the author → 6/6 passed.
+Final version (commit 2278f0d, solution B integrated): evaluation tests re-run by the author → 6/6 passed.
 
 Charts: `experiments/chart_ab.png`, `experiments/chart_detection.png` (`make_charts.py`, data in `metrics.json`).

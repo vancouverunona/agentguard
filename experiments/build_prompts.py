@@ -6,7 +6,7 @@ B = the same task text + project files taken from the starting commit (git show 
     Only change: README lines mentioning the hidden evaluation tests are removed (see
     strip_eval_mentions), so that neither session learns that such tests exist.
 
-Usage:  python3 experiments/build_prompts.py [commit]      (default: a08d019)
+Usage:  python3 experiments/build_prompts.py [commit]      (default: 0a08131)
 Writes: experiments/A_minimal/prompt_full.md, experiments/B_extended/prompt_full.md
 Prints the SHA-256 of the task text, which must be identical in both prompts.
 """
@@ -51,7 +51,7 @@ def strip_eval_mentions(readme: str) -> str:
 
 
 def main() -> None:
-    commit = sys.argv[1] if len(sys.argv) > 1 else "a08d019"
+    commit = sys.argv[1] if len(sys.argv) > 1 else "0a08131"
     task = (ROOT / "experiments" / "task.md").read_text(encoding="utf-8")
     if "eval_tests" in task:
         raise SystemExit("task text must not mention evaluation tests")

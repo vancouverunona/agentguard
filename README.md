@@ -77,5 +77,10 @@ exfiltration chains are covered (other agent threats are future work).
 
 | Milestone | Commit |
 |-----------|--------|
-| Initial prototype (Week 1) | `a08d019` |
-| Final version with selected solution (Week 2) | `1c781c9` |
+| Initial prototype (Week 1) | `0a08131` |
+| Final version with selected solution (Week 2) | `2278f0d` |
+
+History was rewritten once (2026-12-18) to edit commit messages only; file contents are
+unchanged. `experiments/B_extended/prompt_full.md` is the prompt exactly as sent and still cites
+the old prototype hash `a08d019` (= `0a08131`). Old → new: a08d019 → 0a08131, 48bc145 → 92b7bf8,
+1c781c9 → 2278f0d.
