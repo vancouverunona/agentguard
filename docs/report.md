@@ -2,7 +2,7 @@
 
 **Practical Assignment 1 — Context Engineering & AI-Assisted Development**
 Course: AI-Assisted Software Development · Student: TODO · Date: TODO
-Repository: TODO (link or archive) · Prototype commit: `a08d019` · Final commit: `1c781c9`
+Repository: https://github.com/vancouverunona/agentguard · Prototype commit: `a08d019` · Final commit: `1c781c9`
 
 > DRAFT. Values marked TODO are measured by the author (development times) and must not be
 > estimated. The report was drafted with AI assistance (Claude Code) and reviewed by the author;
