@@ -46,4 +46,4 @@ behaviour after the experiment and need new acceptance criteria).
   scan (each entry is still flushed at once); the CLI uses it.
 
 Tests: `tests/test_review_fixes.py` (5 tests); full suite 58 passed. ChainWindow and the decision
-logic are unchanged, so the evaluation results are not affected.
+logic are unchanged; the author re-ran the evaluation tests after the fixes: 6/6 passed.
