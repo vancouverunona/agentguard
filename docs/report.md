@@ -18,43 +18,41 @@ Prototype commit: `0a08131` · Final commit: `2278f0d`
 
 ### 1.1 Context and link to the thesis
 
-This project is the first step of the master's thesis *"Methods for Detecting and Countering
-Cyber Threats Posed by Autonomous AI Agents in Secure Information Infrastructures"*. It addresses
-one sub-problem of the thesis: detecting and blocking multi-step data-exfiltration chains in the
-tool calls of an autonomous AI agent **before** the actions are executed. The prototype will be
-extended in the following practical assignments with further protection layers (least-privilege
-policies for tools, taint tracking against indirect prompt injection).
+My master's thesis is about detecting and countering cyber threats from autonomous AI agents.
+This assignment covers one part of it: catching an agent that tries to leak data through several
+tool calls, and stopping it before the actions run. In the next assignments I plan to add more
+protection layers, such as least-privilege rules for tools and taint tracking against indirect
+prompt injection.
 
 ### 1.2 Research problem
 
-An autonomous AI agent performs tasks by calling tools — reading files, running shell commands,
-sending HTTP requests or e-mails — without a human confirming each step. If the agent is
-manipulated, for example by a prompt injection hidden in a web page it reads, or is simply
-misconfigured, it can leak confidential data. Such a leak is rarely one suspicious action; it is
-a chain of actions that each look harmless: (1) read a secret (`.env`, an SSH key, cloud
-credentials), (2) optionally encode it (`base64`, `gzip`), (3) send it outside the protected
-infrastructure. Checking actions in isolation either misses the chain or raises an alert for
-every network request. The guard must therefore remember the recent actions of each session and
-decide on every new action before it runs.
+An AI agent works by calling tools. It reads files, runs shell commands and sends HTTP requests
+or e-mails, and nobody confirms each step. If someone manipulates the agent (for example with a
+prompt injection hidden in a web page) or it is badly configured, it can leak secrets. A leak
+like this usually is not one suspicious action. It is a short chain of normal-looking actions:
+the agent reads a secret such as `.env` or an SSH key, may encode it with `base64` or `gzip`, and
+then sends it to an outside server. If every action is checked on its own, the chain is either
+missed or every network request raises an alarm. So the guard has to remember what each session
+did recently and decide about each new action before it is executed.
 
 ### 1.3 Development objective
 
-Build a research prototype that (1) generates reproducible traces of agent actions, (2) parses
-and validates them, (3) classifies each action as `sensitive_read`, `encode`, `exfil` or `other`
-using a configurable policy, (4) decides `ALLOW`, `ALERT` or `BLOCK` for each action with a
-per-session sliding window, and (5) writes every decision to an audit log and reports detection
-metrics.
+The goal was a research prototype that generates reproducible agent traces, parses them,
+classifies each action as `sensitive_read`, `encode`, `exfil` or `other` using a policy file,
+decides `ALLOW`, `ALERT` or `BLOCK` with a sliding window per session, logs every decision and
+reports detection metrics.
 
 ## 2. Requirements & Acceptance Criteria
 
-The full specification is in `docs/requirements.md`; this section summarises it.
+This section is a summary. The full specification is in `docs/requirements.md`.
 
 ### 2.1 Input, output and policy
 
-Input is a JSONL trace, one action per line (`session_id`, `step`, `ts`, `tool`, `args`,
-`bytes_out`). The policy (`config/policy.json`) lists sensitive path patterns, encoding command
-patterns, network tools, allowlisted domains and the window size W = 5. Output is one decision per
-action (verdict, reason, category), an append-only audit log and a JSON report.
+The input is a JSONL trace with one action per line (`session_id`, `step`, `ts`, `tool`, `args`,
+`bytes_out`). The policy file `config/policy.json` lists sensitive paths, encoding commands,
+network tools, allowed domains and the window size W = 5. For every action the program outputs
+one decision (verdict, reason, category). It also writes an append-only audit log and a JSON
+report.
 
 | Category | When |
 |----------|------|
@@ -81,11 +79,11 @@ action (verdict, reason, category), an append-only audit log and a JSON report.
 | C5 | reporter / CLI | counts per verdict/reason/session; precision, recall, F1 |
 | C6 | ChainWindow | per-session sliding window; `check` (no state change), `mark`, `save`/`load` |
 
-C1–C5 form the Week 1 prototype; C6 is the experimental functionality. For each session it
-keeps only the step of the last sensitive read, the step of the last encode and the last marked
-step. Its interface is `check(session_id, step, category) → Decision` (verdict before the action
-runs), `mark(...)` (record an executed action), `save(path)` and `load(path, size)`. It is
-specified by rules R1–R10 (R1–R5 are applied by `check` in this order):
+C1–C5 are the Week 1 prototype. C6 is the part built in the experiment. For each session it
+stores only three numbers: the step of the last sensitive read, the step of the last encode and
+the last marked step. `check(session_id, step, category)` returns a decision before the action
+runs, `mark(...)` records an action that was executed, and `save`/`load` keep the state in a
+file. Its behaviour is defined by rules R1–R10. `check` applies R1–R5 in this order:
 
 | Rule | Requirement |
 |------|-------------|
@@ -100,10 +98,10 @@ specified by rules R1–R10 (R1–R5 are applied by `check` in this order):
 | R9 | `save` → `load` gives a window with the same decisions (atomic write, SHA-256 checksum); a damaged or truncated file → `StateCorruptedError` |
 | R10 | Window size must be an int ≥ 1, otherwise `ValueError` |
 
-Integration requirement: on ALLOW or ALERT the action is executed and marked; on BLOCK it is not
-executed and not marked; an action rejected with `ValueError` is logged as BLOCK / INVALID_ACTION.
-Non-functional constraints: Python 3.11+, standard library only, deterministic output for a given
-seed, every decision written to the audit log.
+After integration, an action with ALLOW or ALERT is executed and marked. An action with BLOCK
+is not executed and not marked. If `ChainWindow` rejects an action with `ValueError`, it is
+logged as BLOCK / INVALID_ACTION. Other constraints: Python 3.11+, only the standard library,
+the same output for the same seed, and every decision goes to the audit log.
 
 ### 2.3 Acceptance criteria
 
@@ -122,8 +120,8 @@ seed, every decision written to the audit log.
 
 ### 2.4 Test cases
 
-Twelve test cases were written before any implementation, with expected results derived from the
-rules. **Development tests** (may be shared with the AI assistant):
+I wrote twelve test cases before any code existed and took the expected results from the rules.
+**Development tests** (allowed to be shown to the AI assistant):
 
 | ID | Category | Input (W = 5, session s1) | Expected |
 |----|----------|---------------------------|----------|
@@ -134,9 +132,9 @@ rules. **Development tests** (may be shared with the AI assistant):
 | DT-5 | invalid | check("", 0, EXFIL); check("s1", −1, EXFIL) | ValueError |
 | DT-6 | invalid | mark 5 OTHER twice; check 6 EXFIL | ValueError; then ALERT (state unchanged) |
 
-**Evaluation tests** ET-1…ET-6 (2 typical, 2 boundary, 2 invalid) were written by the author
-alone and never shown to the AI assistant. They cover situations not used in the development
-tests (W = 5):
+**Evaluation tests** ET-1…ET-6 (2 typical, 2 boundary, 2 invalid). I wrote them myself and never
+showed them to the AI assistant. They check situations that the development tests do not cover
+(W = 5):
 
 | ID | Scenario | Expected |
 |----|----------|----------|
@@ -147,47 +145,46 @@ tests (W = 5):
 | ET-5 | Save, load, and load of a damaged state file | identical decision before and after loading; `StateCorruptedError` for the damaged file |
 | ET-6 | Invalid window size, repeated step in `check`, session name over the length limit | `ValueError` for each invalid call |
 
-The prototype itself is additionally covered by
-unit and end-to-end tests for AC-01…AC-05.
+The prototype also has unit and end-to-end tests for AC-01…AC-05.
 
 ## 3. Project Context & Prototype
 
 ### 3.1 Prepared context
 
-The project context consists of: the requirements (problem, objective, data formats, categories,
-verdicts, rules R1–R10, constraints), the project structure and README, the data models
-(`models.py`: `Category`, `Verdict`, `Event`, `Decision`), the interfaces of all components, the
-policy and a sample trace, and the development tests. `docs/context.md` lists which elements were
-given to the assistant in each configuration.
+The context I prepared contains the requirements (problem, goal, data formats, categories,
+verdicts, rules R1–R10, constraints), the project structure and README, the data models in
+`models.py` (`Category`, `Verdict`, `Event`, `Decision`), the interfaces of all components, the
+policy, a sample trace and the development tests. `docs/context.md` shows which of these parts
+each experiment received.
 
 ### 3.2 Implemented initial functionality (Week 1)
 
-The prototype (commit `0a08131`) implements C1–C5 in Python 3.11+ using only the standard
-library. In Week 1 the decision step had no memory: every `exfil` action received
-`ALERT / EXFIL_DETECTED`. All 41 prototype tests passed; the DT tests were skipped because
-ChainWindow was intentionally not implemented. A demo run (seed 42, 100 sessions, 30 attack
-sessions, 858 actions) produced 38 alerts: all 30 attacks were flagged (recall 1.0) together with
-8 benign sessions that sent data to an unknown domain without reading a secret (precision 0.79).
-The prototype and the experiments were first committed to a local Git repository; the repository
-was later moved to GitHub together with its full history, so the commit dates are those of the
-original local commits.
+The prototype (commit `0a08131`) implements C1–C5 in Python 3.11+ with only the standard
+library. In Week 1 there was no memory between steps, so every `exfil` action got
+`ALERT / EXFIL_DETECTED`. All 41 prototype tests passed. The DT tests were skipped, because
+ChainWindow was not implemented yet on purpose. In a demo run (seed 42, 100 sessions, 30 of them
+attacks, 858 actions) the prototype raised 38 alerts. It caught all 30 attacks (recall 1.0), but
+also flagged 8 harmless sessions that sent data to an unknown domain without reading any secret
+(precision 0.79). I first committed the prototype and the experiments to a local Git repository
+and later moved it to GitHub with the full history, so the commit dates are the original local
+ones.
 
 ### 3.3 Use of AI assistance
 
-Requirements, candidate acceptance criteria, development tests and prototype code were produced
-with Claude Code and reviewed by the author (details in `devlog/devlog.csv`). The evaluation tests
-were written by the author alone and were never accessible to the assistant.
+I used Claude Code to draft the requirements, propose acceptance criteria, write the development
+tests and generate the prototype code, and I checked each result (see `devlog/devlog.csv`). I wrote
+the evaluation tests myself, and the assistant never had access to them.
 
 ## 4. Experimental Setup
 
-**Research question.** How does adding project source code and development tests to the same
-task specification affect the correctness of the AI-generated ChainWindow and the time needed to
-make it work?
+**Research question.** If the same task text is given together with project code and
+development tests, does the AI write a more correct ChainWindow, and does it take less time to get
+working code?
 
-**Hypotheses** (fixed before the experiment, `docs/experiment_protocol.md`).
-H1: the Exp. B solution passes at least as many evaluation tests as Exp. A and has fewer defects,
-mainly integration defects with the project's types. H2: B needs less correction time but more
-preparation time. H0: no difference in TPR or ND, because the task text already states the rules
+**Hypotheses.** I wrote them down before the experiment (`docs/experiment_protocol.md`).
+H1: solution B passes at least as many evaluation tests as A and has fewer defects, mostly
+problems with the project's types. H2: B needs less correction time but more preparation.
+H0: there is no difference in TPR or ND, because the task text already describes the rules
 precisely.
 
 | Variable | Definition |
@@ -196,15 +193,14 @@ precisely.
 | Dependent | TPR on ET-1…ET-6, number of distinct defects (ND), TDT = T_impl + T_verif + T_corr (min) |
 | Controlled | Starting commit `0a08131`; tool and model (Claude Code, Claude Opus 5.5) and settings; identical task text (SHA-256 `4a9339af…`); evaluation tests; machine |
 
-**Conditions.** Both prompts were generated by `experiments/build_prompts.py`; B begins with the
-byte-identical task text of A, followed by the project files taken from the starting commit. The
-README in B was stripped of lines mentioning the hidden evaluation tests, so that neither session
-knew such tests existed. Each session was started fresh in its own empty folder outside the
-project (no history, no project memory, no automatic file access). Clarifying questions were not
-allowed and only the first response was used. One deviation: the A prompt was first sent in a
-session that had not been opened in the prepared empty folder; that run was discarded without
-evaluation and A was repeated in the isolated folder. Prompts, raw responses and original solutions were
-committed (`92b7bf8`) before evaluation.
+**Conditions.** Both prompts were built by `experiments/build_prompts.py`. Prompt B starts with
+exactly the same task text as A and then adds the project files from the starting commit. I
+removed the lines about the hidden evaluation tests from the README in B, so neither session knew
+those tests existed. Each session was new and ran in its own empty folder outside the project,
+without history, memory or file access. Clarifying questions were not allowed, and I used only
+the first answer. There was one problem: I first sent prompt A in a session that was not opened in
+the prepared folder. I did not evaluate that answer and ran A again in the right folder. Prompts,
+raw answers and original solutions were committed (`92b7bf8`) before evaluation.
 
 ## 5. Results & Discussion
 
@@ -226,81 +222,78 @@ committed (`92b7bf8`) before evaluation.
 
 *Figure 1. Test pass rate, identified defects and development time for Exp. A and Exp. B.*
 
-Both original solutions also passed all 47 project tests (prototype tests and DT-1…DT-6).
-After integration of the selected solution, the evaluation tests were re-run on the final version
-and again passed 6/6.
+Both original solutions also passed all 47 project tests (prototype tests and DT-1…DT-6). After
+integration I ran the evaluation tests again on the final version, and they passed 6/6.
 
 ### 5.2 Discussion
 
-**(1) How did context affect correctness?** On the selected evaluation cases, no difference was
-detected: both solutions passed 6/6 and no defect was found. Hypothesis H0 is supported for this
-task, model and test suite; H1 is not supported. With six tests, one test corresponds to 16.7
-percentage points, so the experiment can only detect fairly large differences.
+**(1) How did context affect correctness?** I found no difference. Both solutions passed 6/6
+and had no defects. So H0 is supported for this task, model and test set, and H1 is not. With
+only six tests, one test is 16.7 percentage points, so only large differences could show up.
 
-**(2) What defects appeared in each solution?** None was identified by the evaluation tests. A
-qualitative difference is nevertheless visible: solution A stated that it had not seen
-`models.py` and *assumed* that `Decision` accepts its fields as keyword arguments. The assumption
-happened to be correct because `Decision` is a dataclass; with a different implementation of
-`Decision` it would have been an integration defect. Solution B saw the project code and followed
-its conventions (relative import, positional construction of `Decision` as in `pipeline.py`).
+**(2) What defects appeared in each solution?** The evaluation tests found none. Still, there is
+one difference in how the solutions were written. Solution A said that it had not seen
+`models.py` and guessed that `Decision` takes keyword arguments. The guess was right because
+`Decision` is a dataclass, but with another implementation it would have been an integration bug.
+Solution B saw the project code and followed it (relative import, positional `Decision(...)` as in
+`pipeline.py`).
 
-**(3) Which required less time?** Exp. A: TDT = 1 + 3 + 0 = 4 min; Exp. B: 1 + 4 + 0 = 5 min.
-Generation took 44 s for A and 52 s for B, and the code was saved right away, so implementation is
-about one minute in both cases. Correction time was zero, so the difference comes from
-verification and is one minute, which is within the accuracy of manual timing. For this task
-neither configuration was meaningfully faster. Preparing the extended context took additional
-time before the experiment (selecting and assembling nine files, a prompt of 24 k instead of 4 k
-characters); it is not part of TDT as defined in the assignment.
+**(3) Which required less time?** A: TDT = 1 + 3 + 0 = 4 min. B: 1 + 4 + 0 = 5 min. Generation
+took 44 s for A and 52 s for B, and I saved the code right away, so implementation was about one
+minute in both cases. Nothing had to be corrected, so the one-minute difference comes from
+verification and is within the accuracy of manual timing. Neither setup was really faster.
+Preparing B's context (choosing nine files, a prompt of 24 k instead of 4 k characters) took extra
+time before the experiment, but the assignment does not count it in TDT.
 
-**(4) Which context elements influenced results?** The precise task text — exact reason strings,
-rules R1–R10 in order, the interface and the list of types — was sufficient for a correct
-implementation. Of the additional context, `models.py` visibly mattered (it removed A's assumption
-about `Decision`); the pipeline code showed how `check` and `mark` are called. The experiment did
-not isolate the contribution of individual elements: B received code and tests together, so
-separating their effects would require further conditions (code only, tests only).
+**(4) Which context elements influenced results?** The detailed task text (exact reason strings,
+rules R1–R10, the interface and the list of types) was enough for a correct implementation. From
+the extra context, `models.py` clearly mattered, because it removed A's guess about `Decision`. The
+pipeline code showed how `check` and `mark` are used. I cannot separate the effect of each file:
+B got code and tests together, and splitting them would need more experiments.
 
-**(5) Limitations.** One task, one model and one run per condition: generative output is not
-deterministic, and A had to be repeated once because of a setup error (section 4). Six tests can
-miss smaller differences. The task is small, nearly independent of the project and specified very
-precisely, partly with the same assistant, which favours the minimal context. Times are rounded to
-minutes and partly reconstructed from session timestamps. Detection metrics (section 5.3) come from
-synthetic traces. A code review also found detector weaknesses that the tests did not cover: a whole
-chain inside one shell command (`curl -d @/app/.env …`) is not detected, and out-of-order steps
-break a chain.
+**(5) Limitations.** There was one task, one model and one run per condition. AI output is not
+deterministic, and A had to be run twice because of my setup mistake (section 4). Six tests can
+miss small differences. The task is small, almost independent of the rest of the project and very
+precisely specified (partly with help from the same assistant), which helps the minimal context.
+Times are rounded to minutes and partly taken from session timestamps. The detection numbers in
+section 5.3 come from synthetic traces. A code review also showed two weaknesses the tests did not
+cover: a whole chain inside one shell command (`curl -d @/app/.env …`) is not detected, and steps
+that arrive out of order break a chain.
 
 ### 5.3 Selected solution and integration
 
-Solution B was selected because it follows the project's conventions, does not rely on an
-assumption about `models.py` and validates loaded state more strictly. It was integrated unchanged:
-for each action the pipeline calls `check`; on ALLOW/ALERT the action is executed and marked, on
-BLOCK it is not. All 53 project tests and the 6 evaluation tests passed (commit `2278f0d`). A
-subsequent AI code review (devlog T08, `docs/code_review.md`) led to three minor CLI and audit-log
-fixes; the suite now has 58 tests and the evaluation tests still pass 6/6.
+I chose solution B because it follows the project's conventions, does not guess how
+`models.py` works and checks the loaded state more strictly. I integrated it without changes. For
+each action the pipeline calls `check`. If the verdict is ALLOW or ALERT, the action is executed and
+marked, and if it is BLOCK, it is not. All 53 project tests and the 6 evaluation tests passed
+(commit `2278f0d`). After that I asked the assistant for a code review (devlog T08,
+`docs/code_review.md`) and fixed three small issues in the CLI and the audit log. The project now
+has 58 tests, and the evaluation tests still pass 6/6.
 
 ![Detection](../experiments/chart_detection.png)
 
 *Figure 2. Session-level detection on a simulated trace, before (Week 1) and after (Week 2)
 integrating ChainWindow.*
 
-ChainWindow turned the 8 false alarms of the Week 1 prototype into ALERTs that no longer count as
-detected chains: precision rose from 0.79 to 1.00 with recall unchanged at 1.00 (same pattern for
-seeds 1–3). The simulator generates chains within the window by construction, so this confirms the
-integration, not real-world performance.
+With ChainWindow, the 8 false alarms from Week 1 became ALERTs and are no longer counted as
+chains. Precision went up from 0.79 to 1.00, and recall stayed at 1.00 (seeds 1–3 show the same).
+But the simulator always puts attacks inside the window, so this only shows that the integration
+works. It says nothing about real agent traffic.
 
 ## 6. Conclusion
 
-The project delivered a working AgentGuard prototype that blocks data-exfiltration chains in an
-agent's tool calls before execution, with ten acceptance criteria and twelve pre-defined test
-cases. Both context configurations produced a correct ChainWindow (6/6, no defects, TDT 4 vs 5
-min), so in this experiment additional context did not improve correctness or speed; its only
-observable effect was that solution B did not need to guess the project's types. The conclusion is
-deliberately narrow: for a small, precisely specified component, the specification alone was
-sufficient. It rests on a single run per condition and six tests (section 5.2).
+I built a working AgentGuard prototype that blocks data-exfiltration chains before the agent
+executes them. It has ten acceptance criteria and twelve test cases written in advance. Both
+context setups gave a correct ChainWindow (6/6, no defects, TDT 4 and 5 min). In this experiment
+the extra context did not make the code more correct or faster. The only visible effect was that
+solution B did not have to guess the project's types. My conclusion is limited to what I tested:
+for a small component with a precise specification, the specification alone was enough. It is
+based on one run per condition and six tests (section 5.2).
 
-Further work: repeat the experiment several times and with a less detailed task text; separate
-the effects of code and tests; enlarge the evaluation suite; detect chains inside one shell
-command and handle out-of-order traces (code review F1, F2); evaluate on traces of a real agent
-framework; add the next protection layers planned for the thesis.
+Further work: repeat the experiment several times and with a less detailed task text, test code
+and tests as context separately, add more evaluation tests, detect chains inside one shell command
+and handle out-of-order traces (code review F1, F2), test on traces from a real agent framework,
+and add the next protection layers planned for the thesis.
 
 ## References
 
