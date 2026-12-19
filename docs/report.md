@@ -171,28 +171,10 @@ ones.
 
 ### 3.3 Use of AI assistance
 
-I used Claude Code (Claude Opus 5.5) as the assistant. Every significant interaction is recorded
-in `devlog/devlog.csv`. The table shows who did what.
-
-| Task | What I did myself | What the AI assistant did |
-|------|-------------------|---------------------------|
-| Topic and scope | chose the topic and the final title, linked it to my thesis | suggested narrower topics |
-| Requirements | checked and approved sections 1–6 | drafted the text |
-| Acceptance criteria | selected 10 of 14 candidates before any code was written | proposed 14 candidates |
-| Development tests | — | drafted DT-1…DT-6 from the rules |
-| Evaluation tests | wrote ET-1…ET-6 (cases and code) | no access at any point |
-| Prototype (Week 1) | — | generated C1–C5 and their tests |
-| Experiments A and B | prepared empty folders, ran both sessions, saved the answers | generated the two ChainWindow solutions (the object of the experiment) |
-| Evaluation | ran the evaluation tests in my own terminal, measured verification time, reported only pass counts | did not see test code or test output |
-| Decisions | chose solution B, decided which code-review findings to fix, decided to repeat run A | gave options and recommendations |
-| Integration, charts, code review | — | integrated B, built the charts, reviewed the code and fixed three minor issues |
-| Report | gave the content and corrections, approved the final text | drafted and revised the text |
-
-Some steps had to be done by me by the rules of the assignment, and I did them myself: defining the
-acceptance criteria before using the assistant for code, writing and withholding the evaluation
-tests, running the evaluation and recording the results without changing them, choosing the final
-solution, and the oral defence. I am responsible for the correctness of the code, the data and the
-conclusions.
+I used Claude Code (Claude Opus 5.5) to draft the requirements, the development tests and the
+code, and I checked the results; all interactions are recorded in `devlog/devlog.csv`. I chose
+the acceptance criteria and made the main decisions myself. The evaluation tests were written by
+me and were never accessible to the assistant.
 
 ## 4. Experimental Setup
 
