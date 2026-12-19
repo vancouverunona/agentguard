@@ -16,6 +16,7 @@ p { margin: 0 0 7pt; text-align: justify; }
 table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
 th, td { border: 1px solid #999; padding: 3pt 5pt; vertical-align: top; text-align: left; }
 th { background: #eee; }
+td:first-child { white-space: nowrap; }
 code { font-family: Menlo, monospace; font-size: 8.8pt; }
 img[alt="Detection"] { max-width: 70%; }
 img { max-width: 100%; display: block; margin: 8pt auto 2pt; break-inside: avoid; }
