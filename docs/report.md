@@ -168,6 +168,9 @@ library. In Week 1 the decision step had no memory: every `exfil` action receive
 ChainWindow was intentionally not implemented. A demo run (seed 42, 100 sessions, 30 attack
 sessions, 858 actions) produced 38 alerts: all 30 attacks were flagged (recall 1.0) together with
 8 benign sessions that sent data to an unknown domain without reading a secret (precision 0.79).
+The prototype and the experiments were first committed to a local Git repository; the repository
+was later moved to GitHub together with its full history, so the commit dates are those of the
+original local commits.
 
 ### 3.3 Use of AI assistance
 
