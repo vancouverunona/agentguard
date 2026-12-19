@@ -18,8 +18,8 @@ Prototype commit: `0a08131` · Final commit: `2278f0d`
 
 ### 1.1 Context and link to the thesis
 
-My master's thesis is about detecting and countering cyber threats from autonomous AI agents.
-This assignment covers one part of it: catching an agent that tries to leak data through several
+My master's thesis topic is *"Methods for Detecting and Countering Cyber Threats Posed by
+Autonomous AI Agents in Secure Information Infrastructures"*. This assignment covers one part of it: catching an agent that tries to leak data through several
 tool calls, and stopping it before the actions run. In the next assignments I plan to add more
 protection layers, such as least-privilege rules for tools and taint tracking against indirect
 prompt injection.
