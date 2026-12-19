@@ -159,9 +159,27 @@ each experiment received.
 
 ### 3.2 Implemented initial functionality (Week 1)
 
-The prototype (commit `0a08131`) implements C1–C5 in Python 3.11+ with only the standard
-library. In Week 1 there was no memory between steps, so every `exfil` action got
-`ALERT / EXFIL_DETECTED`. All 41 prototype tests passed. The DT tests were skipped, because
+AgentGuard is a command-line tool written in Python 3.11+ with only the standard library. The
+Week 1 prototype (commit `0a08131`) implements C1–C5. It works as a pipeline:
+
+1. `agentguard simulate` (C1) creates a reproducible trace of agent sessions from a seed, plus
+   a label file that says which sessions are attacks.
+2. `agentguard scan` reads the trace with the parser (C2). Broken lines are reported with their
+   line number and skipped.
+3. The classifier (C3) gives every action a category using `config/policy.json`. For example,
+   reading `/app/.env` is `sensitive_read`, and a POST to `paste.example` is `exfil` because the
+   domain is not on the allowlist.
+4. A decision step gives every action a verdict, and the audit log (C4) stores one JSON line per
+   decision.
+5. The reporter (C5) prints counts per verdict, reason and session and, if labels are given,
+   precision, recall and F1.
+
+For the sample session `demo-exfil` (read `/app/.env`, then `base64 /app/.env`, then POST to
+`paste.example`) the first two actions are allowed and the upload is flagged. In Week 1 the
+decision step had no memory between steps, so every `exfil` action got `ALERT / EXFIL_DETECTED`,
+no matter what happened before. Adding this memory is the job of ChainWindow in Week 2.
+
+All 41 prototype tests passed. The DT tests were skipped, because
 ChainWindow was not implemented yet on purpose. In a demo run (seed 42, 100 sessions, 30 of them
 attacks, 858 actions) the prototype raised 38 alerts. It caught all 30 attacks (recall 1.0), but
 also flagged 8 harmless sessions that sent data to an unknown domain without reading any secret
