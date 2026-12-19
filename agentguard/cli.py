@@ -37,20 +37,43 @@ def cmd_simulate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _error(message: str) -> int:
+    print(f"error: {message}", file=sys.stderr)
+    return 2
+
+
+def _load_labels(path: str) -> dict[str, bool]:
+    """Session labels: a JSON object mapping session id -> true/false. ValueError if invalid."""
+    try:
+        labels = json.loads(Path(path).read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise ValueError(f"cannot read labels file {path}: {exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"labels file {path} is not valid JSON: {exc}") from exc
+    if not isinstance(labels, dict) or not all(
+            isinstance(k, str) and isinstance(v, bool) for k, v in labels.items()):
+        raise ValueError(f"labels file {path} must map session ids to true/false")
+    return labels
+
+
 def cmd_scan(args: argparse.Namespace) -> int:
     log_path = Path(args.log)
     if log_path.exists() and log_path.stat().st_size and not args.overwrite:
-        print(f"error: audit log {log_path} already exists (use --overwrite)", file=sys.stderr)
-        return 2
+        return _error(f"audit log {log_path} already exists (use --overwrite)")
+    # Load every input first: the old audit log is replaced only when the scan can run.
+    try:
+        policy = load_policy(args.policy)
+        parsed = parse_trace(args.trace)
+        labels = _load_labels(args.labels) if args.labels else None
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return _error(f"cannot load input: {exc}")
     if args.overwrite:
         log_path.unlink(missing_ok=True)
-    policy = load_policy(args.policy)
-    parsed = parse_trace(args.trace)
-    decisions = scan_events(parsed.events, policy, AuditLog(log_path), mode=args.mode)
+    with AuditLog(log_path) as log:
+        decisions = scan_events(parsed.events, policy, log, mode=args.mode)
     report = build_report(decisions, parsed.errors)
     report["mode"] = args.mode
-    if args.labels:
-        labels = json.loads(Path(args.labels).read_text(encoding="utf-8"))
+    if labels is not None:
         verdicts = frozenset({Verdict.BLOCK}) if args.mode == "chain" else frozenset({Verdict.ALERT, Verdict.BLOCK})
         report["metrics"] = compute_metrics(flagged_sessions(decisions, verdicts), labels)
         report["metrics"]["detected_if"] = sorted(v.value for v in verdicts)

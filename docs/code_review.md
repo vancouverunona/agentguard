@@ -32,3 +32,18 @@ Suggested fixes (not applied):
 - F3: complement the step window with a time- or session-wide memory of sensitive reads (future work).
 - F4–F6: delete the old log only after successful loading; validate labels; keep the log file open
   during a scan.
+
+## Follow-up (19.12.2026)
+
+Author's decision: fix F4–F6 now; keep F1–F3 for the next assignment (they change detection
+behaviour after the experiment and need new acceptance criteria).
+
+- F4 fixed: `scan` loads the policy, trace and labels first and deletes the old log only if all of
+  them load; otherwise it exits with code 2 and the old log stays untouched.
+- F5 fixed: invalid labels (unreadable file, invalid JSON, not an object of session → true/false)
+  give `error: …` and exit code 2.
+- F6 fixed: `AuditLog` can be used as a context manager that keeps the file open for the whole
+  scan (each entry is still flushed at once); the CLI uses it.
+
+Tests: `tests/test_review_fixes.py` (5 tests); full suite 58 passed. ChainWindow and the decision
+logic are unchanged, so the evaluation results are not affected.
