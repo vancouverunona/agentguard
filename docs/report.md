@@ -188,11 +188,13 @@ problems with the project's types. H2: B needs less correction time but more pre
 H0: there is no difference in TPR or ND, because the task text already describes the rules
 precisely.
 
-| Variable | Definition |
-|----------|------------|
-| Independent | Context given to the assistant: A = task text only; B = task text + 9 project files (README, models, classifier, audit log, pipeline, CLI, policy, sample trace, development tests) |
-| Dependent | TPR on ET-1…ET-6, number of distinct defects (ND), TDT = T_impl + T_verif + T_corr (min) |
-| Controlled | Starting commit `0a08131`; tool and model (Claude Code, Claude Opus 5.5) and settings; identical task text (SHA-256 `4a9339af…`); evaluation tests; machine |
+**Variables.** The independent variable is the context given to the assistant: in A only the
+task text, in B the same task text plus nine project files (README, models, classifier, audit log,
+pipeline, CLI, policy, sample trace and the development tests). The dependent variables are the
+test pass rate on ET-1…ET-6, the number of distinct defects (ND) and the total development time in
+minutes (TDT = T_impl + T_verif + T_corr). The controlled variables were kept the same in both
+runs: the starting commit `0a08131`, the tool, model and settings (Claude Code, Claude Opus 5.5),
+the identical task text (SHA-256 `4a9339af…`), the evaluation tests and the machine.
 
 **Conditions.** Both prompts were built by `experiments/build_prompts.py`. Prompt B starts with
 exactly the same task text as A and then adds the project files from the starting commit. I
