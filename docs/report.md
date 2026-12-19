@@ -9,8 +9,7 @@ in Secure Information Infrastructures*
 Student: Bagila Zhussupova  
 Date: 19.12.2026
 
-Repository: https://github.com/vancouverunona/agentguard  
-Prototype commit: `0a08131` · Final commit: `2278f0d`
+Repository: https://github.com/vancouverunona/agentguard
 
 ---
 
@@ -120,8 +119,10 @@ the same output for the same seed, and every decision goes to the audit log.
 
 ### 2.4 Test cases
 
-I wrote twelve test cases before any code existed and took the expected results from the rules.
-**Development tests** (allowed to be shown to the AI assistant):
+All twelve test cases were defined before ChainWindow was implemented, and the expected results
+were taken from the rules.
+
+**Development tests**:
 
 | ID | Category | Input (W = 5, session s1) | Expected |
 |----|----------|---------------------------|----------|
